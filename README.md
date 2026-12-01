@@ -1,12 +1,11 @@
 # Claim Triage Agent
 
-A home-damage claim triage service that takes a claim submission (photo, text description, optional PDF) and produces a structured triage report for an insurance adjuster, backed by a vector-retrieval knowledge base of historical claims and a deterministic, observable five-stage pipeline. Built against the brief in `assignment.md` (the take-home brief, not shipped in this repository) and [starter-kit/api-contract/openapi.yaml](starter-kit/api-contract/openapi.yaml).
-
+A home-damage claim triage service that takes a claim submission (photo, text description, optional PDF) and produces a structured triage report for an insurance adjuster, backed by a vector-retrieval knowledge base of historical claims and a deterministic, observable five-stage pipeline.
 ## Architecture overview
 
 Chainlit UI → FastAPI backend → structured report. The backend runs a fixed five-stage pipeline: (1) a Jev 1.14 intake + parameter decision, (2) three deterministic tools, (3) one generative synthesis call, (4) a Jev 1.14 output-safety decision with bounded regeneration, and (5) the response terminal. No model sits in the control loop: the tool sequence is fixed, so `search_past_claims`, `estimate_repair_cost`, and `check_coverage` are called directly rather than selected by a tool-binding model. Historical claims are embedded locally and retrieved from Qdrant via `search_past_claims`. All three services (`qdrant`, `api`, `ui`) run via `docker compose`. Both the synthesis LLM and the Jev decision model are served through OpenRouter (`OPENROUTER_API_KEY`, `OPENROUTER_BASE_URL`, `LLM_MODEL`, `DECISION_MODEL`, `DECISION_ENDPOINT` in `starter-kit/.env`).
 
-**API surface** (`starter-kit/api-contract/openapi.yaml`): `POST /api/v1/claims/triage`, `GET /api/v1/claims/{id}`, `GET /api/v1/agent/trace/{id}`, `GET /api/v1/health`.
+**API surface**: `POST /api/v1/claims/triage`, `GET /api/v1/claims/{id}`, `GET /api/v1/agent/trace/{id}`, `GET /api/v1/health`.
 
 ## Setup
 
